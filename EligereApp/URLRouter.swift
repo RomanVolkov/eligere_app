@@ -36,7 +36,7 @@ final class URLRouter {
 
         if availableBrowsers.count == 1 && appState.config.useOnlyRunningBrowsers ?? false {
             return RoutingResult(
-                browser: availableBrowsers[0],
+                browsers: availableBrowsers,
                 ruleType: .onlyRunning,
                 cleanedURL: cleanedURL,
                 expandedURL: expandedURL,
@@ -44,49 +44,29 @@ final class URLRouter {
             )
         }
 
-        // Search for apps rules
-        if let previousApp = previousApp {
-            for browser in availableBrowsers {
-                for app in browser.apps ?? [] {
-                    if app == previousApp.name {
-                        return RoutingResult(
-                            browser: browser,
-                            ruleType: .sourceApp,
-                            cleanedURL: cleanedURL,
-                            expandedURL: expandedURL,
-                            sourceApp: previousApp.name
-                        )
-                    }
-                }
+        if let source = previousApp?.name {
+            let matches = availableBrowsers.filter { $0.apps?.contains(source) == true }
+            if !matches.isEmpty {
+                return RoutingResult(browsers: matches, ruleType: .sourceApp, cleanedURL: cleanedURL,
+                                     expandedURL: expandedURL, sourceApp: source)
             }
         }
 
-        // Search for domain and path matching
-        var bestMatch: (browser: Browser, match: String)? = nil
-        for browser in availableBrowsers {
-            for domain in browser.domains ?? [] {
-                if cleanedURL.absoluteString.lowercased().contains(domain.lowercased()) {
-                    if bestMatch == nil || domain.count > bestMatch!.match.count {
-                        bestMatch = (browser, domain.lowercased())
-                    }
-                }
-            }
+        let address = cleanedURL.absoluteString.lowercased()
+        let domainMatches = availableBrowsers.compactMap { browser -> (Browser, Int)? in
+            let length = browser.domains?.filter { address.contains($0.lowercased()) }.map(\.count).max()
+            return length.map { (browser, $0) }
         }
-
-        if let bestMatch = bestMatch {
-            return RoutingResult(
-                browser: bestMatch.browser,
-                ruleType: .domain,
-                cleanedURL: cleanedURL,
-                expandedURL: expandedURL,
-                sourceApp: nil
-            )
+        if let longest = domainMatches.map({ $0.1 }).max() {
+            let matches = domainMatches.filter { $0.1 == longest }.map { $0.0 }
+            return RoutingResult(browsers: matches, ruleType: .domain, cleanedURL: cleanedURL,
+                                 expandedURL: expandedURL, sourceApp: nil)
         }
 
         // Default browser
         if let defaultBrowser = availableBrowsers.first(where: { $0.default ?? false }) {
             return RoutingResult(
-                browser: defaultBrowser,
+                browsers: [defaultBrowser],
                 ruleType: .default,
                 cleanedURL: cleanedURL,
                 expandedURL: expandedURL,
@@ -102,7 +82,7 @@ final class URLRouter {
             let browser = availableBrowsers.first(where: { $0.id == pinnedBrowserId || $0.name == pinnedBrowserId })
         {
             return RoutingResult(
-                browser: browser,
+                browsers: [browser],
                 ruleType: .pinned,
                 cleanedURL: cleanedURL,
                 expandedURL: expandedURL,
@@ -113,19 +93,16 @@ final class URLRouter {
         return nil
     }
 
+    @MainActor
     func openURL(_ url: URL, previousApp: FocusAppInfo?) async {
-        if let result = await routeURL(url, previousApp: previousApp) {
-            Log.shared.log(
-                "Routing: \(result.ruleType.rawValue) → \(result.browser.name) for \(result.cleanedURL)",
-                level: .debug
-            )
-            await urlOpener.open(url: result.cleanedURL, with: result.browser)
+        let result = await routeURL(url, previousApp: previousApp)
+        guard !Task.isCancelled else { return }
+        if let result, result.browsers.count == 1, let browser = result.browsers.first {
+            urlOpener.open(url: result.cleanedURL, with: browser)
         } else {
-            Log.shared.log("assign \(url) to urlData", level: .debug)
-            await MainActor.run {
-                self.appState.url = url
-                WindowManager.shared.centerWindow()
-            }
+            appState.pickerBrowsers = result?.browsers ?? appState.browsers.availableBrowsers
+            appState.url = result?.cleanedURL ?? url
+            WindowManager.shared.centerWindow()
         }
     }
 }

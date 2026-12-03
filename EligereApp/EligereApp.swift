@@ -74,9 +74,7 @@ struct EligereApp: App {
             .onAppear {
                 WindowManager.shared.centerWindow()
             }
-            .onChange(of: self.appState.url) {
-                WindowManager.shared.centerWindow()
-            }
+
         }
     }
 }

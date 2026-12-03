@@ -6,6 +6,8 @@ public final class AppState: ObservableObject {
     public let browsers: BrowsersModel
 
     @Published public var openingLink = false
+    var routingTask: Task<Void, Never>?
+    @Published var pickerBrowsers: [Browser] = []
     @Published public var url: URL?
 
     public init(config: Config, browsers: BrowsersModel) {

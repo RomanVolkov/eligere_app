@@ -31,10 +31,8 @@ public struct Browser: Codable, Observable, Equatable, Hashable, Sendable {
     }
 
     public var appURL: URL? {
-        return try? FileManager.default.url(
-            for: .applicationDirectory, in: .localDomainMask, appropriateFor: nil,
-            create: false
-        ).appendingPathComponent(appName)
+        return BrowserDetector.applicationDirectories.lazy.map { $0.appendingPathComponent(appName) }
+            .first { FileManager.default.fileExists(atPath: $0.path) }
     }
 
     public var image: NSImage? {
@@ -47,8 +45,7 @@ public struct Browser: Codable, Observable, Equatable, Hashable, Sendable {
     }
 
     public func isValid() -> Bool {
-        guard let appURL = appURL else { return false }
-        return FileManager.default.fileExists(atPath: appURL.path)
+        appURL != nil
     }
 
     public static func == (lhs: Browser, rhs: Browser) -> Bool {

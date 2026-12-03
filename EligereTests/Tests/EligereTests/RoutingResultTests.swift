@@ -24,7 +24,7 @@ struct RoutingResultTests {
     @Test func routingResultDescriptionContainsBrowserName() {
         let browser = Browser(name: "Safari", profile: nil, shortcut: "s", domains: nil, apps: nil, default: nil, hidden: nil, arguments: nil)
         let url = URL(string: "https://apple.com")!
-        let result = RoutingResult(browser: browser, ruleType: .domain, cleanedURL: url, expandedURL: nil, sourceApp: nil)
+        let result = RoutingResult(browsers: [browser], ruleType: .domain, cleanedURL: url, expandedURL: nil, sourceApp: nil)
         #expect(result.displayDescription.contains("Safari"))
         #expect(result.displayDescription.contains("Domain rule"))
     }
@@ -32,7 +32,7 @@ struct RoutingResultTests {
     @Test func routingResultWithSourceApp() {
         let browser = Browser(name: "Chrome", profile: nil, shortcut: "c", domains: nil, apps: nil, default: nil, hidden: nil, arguments: nil)
         let url = URL(string: "https://example.com")!
-        let result = RoutingResult(browser: browser, ruleType: .sourceApp, cleanedURL: url, expandedURL: nil, sourceApp: "Slack")
+        let result = RoutingResult(browsers: [browser], ruleType: .sourceApp, cleanedURL: url, expandedURL: nil, sourceApp: "Slack")
         #expect(result.displayDescription.contains("Chrome"))
         #expect(result.displayDescription.contains("Source app rule"))
         #expect(result.displayDescription.contains("Slack"))
@@ -42,7 +42,7 @@ struct RoutingResultTests {
         let browser = Browser(name: "Safari", profile: nil, shortcut: "s", domains: nil, apps: nil, default: nil, hidden: nil, arguments: nil)
         let cleaned = URL(string: "https://example.com")!
         let expanded = URL(string: "https://expanded.example.com")!
-        let result = RoutingResult(browser: browser, ruleType: .domain, cleanedURL: cleaned, expandedURL: expanded, sourceApp: nil)
+        let result = RoutingResult(browsers: [browser], ruleType: .domain, cleanedURL: cleaned, expandedURL: expanded, sourceApp: nil)
         #expect(result.cleanedURL == cleaned)
         #expect(result.expandedURL == expanded)
     }

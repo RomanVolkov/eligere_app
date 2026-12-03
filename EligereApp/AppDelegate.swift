@@ -45,7 +45,10 @@ final class AppDelegate: NSResponder, NSApplicationDelegate {
         }
 
         let router = URLRouter(appState: self.appState)
-        Task {
+        appState.routingTask?.cancel()
+        appState.url = nil
+        appState.pickerBrowsers = []
+        appState.routingTask = Task {
             await router.openURL(url, previousApp: previousApp)
         }
     }

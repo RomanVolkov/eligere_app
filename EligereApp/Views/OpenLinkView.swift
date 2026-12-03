@@ -7,6 +7,8 @@ public struct OpenLinkView: View {
     @State private var isShiftPressed = false
     @State private var opacity: Double = 0
 
+    @State private var monitors: [Any] = []
+
     private let urlOpener: URLOpenerProtocol = URLOpener()
 
     public init (isShiftPressed: Bool = false) {
@@ -29,21 +31,34 @@ public struct OpenLinkView: View {
         .onAppear {
             onAppearSetup()
         }
+        .onDisappear {
+            monitors.forEach(NSEvent.removeMonitor)
+            monitors.removeAll()
+        }
     }
 
     private func onAppearSetup() {
-        NSEvent.addLocalMonitorForEvents(matching: .flagsChanged) { event in
+        if let monitor = NSEvent.addLocalMonitorForEvents(matching: .flagsChanged, handler: { event in
             isShiftPressed = event.modifierFlags.contains(.shift)
             return event
-        }
+        }) { monitors.append(monitor) }
 
-        NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event -> NSEvent in
+        if let monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown, handler: { event in
+            if event.keyCode == 53 {
+                appState.routingTask?.cancel()
+                NSApp.hide(nil)
+                appState.url = nil
+                appState.pickerBrowsers = []
+                appState.openingLink = false
+                return nil
+            }
+            guard !event.modifierFlags.contains(.command) else { return event }
             guard let char: Character = event.characters?.first else { return event }
             guard let url: URL = self.appState.url else { return event }
 
             isShiftPressed = event.modifierFlags.contains(.shift)
 
-            let list =  appState.browsers.availableBrowsers
+            let list =  appState.pickerBrowsers
             if let browser: Browser = list.first(where: { b -> Bool in
                 return b.isKeyShortcut(char)
             }) {
@@ -55,7 +70,7 @@ public struct OpenLinkView: View {
             }
 
             return event
-        }
+        }) { monitors.append(monitor) }
     }
 }
 
@@ -133,7 +148,7 @@ fileprivate struct BrowsersListView: View {
     var body: some View {
         ZStack {
             HStack {
-                ForEach(appState.browsers.availableBrowsers.filter { $0.hidden ?? false == false }, id: \.id) { browser in
+                ForEach(appState.pickerBrowsers.filter { $0.hidden ?? false == false }, id: \.id) { browser in
                     BrowserView(browser: browser, isShiftPressed: isShiftPressed)
                         .environmentObject(appState)
                 }

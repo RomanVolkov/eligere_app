@@ -26,7 +26,7 @@ public struct URLTesterView: View {
             
             if let result = result {
                 VStack(alignment: .leading, spacing: 8) {
-                    resultRow(icon: "arrow.right.square", label: "Browser", value: result.browser.name)
+                    resultRow(icon: "arrow.right.square", label: result.browsers.count == 1 ? "Browser" : "Picker", value: result.browsers.map(\.displayName).joined(separator: ", "))
                     resultRow(icon: "doc.text", label: "Rule", value: result.ruleType.rawValue)
                     
                     if result.cleanedURL.absoluteString != inputURL {

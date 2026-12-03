@@ -84,7 +84,7 @@ It is not recommended to use <code>debug</code> unless you need to send the logs
 **required***
 
 
-String value of a browser. It should be the same as it is named inside <code>Applications/</code> folder, but without <code>.app</code> extension. E.g., for <code>Safari.app</code> the <code>name</code> property should be <code>Safari</code>. For <code>Brave</code> browser it is <code>Brave Browser</code>, unless you rename it manually.
+String value of a browser. It should be the same as it is named inside <code>/Applications</code> or <code>~/Applications</code>, but without <code>.app</code> extension. E.g., for <code>Safari.app</code> the <code>name</code> property should be <code>Safari</code>. For <code>Brave</code> browser it is <code>Brave Browser</code>, unless you rename it manually.
 
 This name is used to construct path to the app itself to be used by <code>Eligere</code>.
 
@@ -190,3 +190,5 @@ Example:
 ```toml
 arguments = ["arg1", "--arg2"]
 ```
+
+When several browsers match the source app, the picker offers those browsers in configuration order. Source-app rules take precedence over domain rules. For domain rules, browsers tied for the longest matching pattern appear together. Press Esc to cancel the pending link.

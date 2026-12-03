@@ -10,7 +10,7 @@ public enum RuleType: String, Codable, CaseIterable, Sendable {
 }
 
 public struct RoutingResult: Sendable {
-    public let browser: Browser
+    public let browsers: [Browser]
     public let ruleType: RuleType
     public let cleanedURL: URL
     public let expandedURL: URL?
@@ -18,7 +18,7 @@ public struct RoutingResult: Sendable {
     
     public var displayDescription: String {
         var parts: [String] = []
-        parts.append("Browser: \(browser.name)")
+        parts.append("Browser: \(browsers.map(\.displayName).joined(separator: ", "))")
         parts.append("Rule: \(ruleType.rawValue)")
         if let sourceApp = sourceApp {
             parts.append("Source app: \(sourceApp)")

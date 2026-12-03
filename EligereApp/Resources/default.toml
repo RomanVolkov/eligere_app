@@ -21,7 +21,7 @@ pinningSeconds = 30
 logLevel = "warning"
 
 [[browsers]]
-# Name of a browser from /Applications/. Required. Must match the .app name.
+# Name of a browser from /Applications or ~/Applications. Required. Must match the .app name.
 # More information: https://github.com/RomanVolkov/eligere_app/tree/main/docs/config.md#name
 name = "Safari"
 
